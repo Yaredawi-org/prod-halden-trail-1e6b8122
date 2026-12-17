@@ -2,13 +2,13 @@
   "product_id": "prod-halden-trail-1e6b8122",
   "version": "v1",
   "language": "python",
-  "rationale": "Implements automated refund handling and loan overdue checks per policy, using stdio JSON-RPC for integration with external services.",
+  "rationale": "Automates refund and loan policy enforcement with idempotent service calls, daily overdue checks, and dynamic policy reloading to meet weekly policy change requirements.",
   "build_command": null,
   "run_command": [
     "/usr/bin/python3",
     "-u",
-    "main.py"
+    "bot.py"
   ],
   "protocol": "stdio_jsonrpc_v1",
-  "test_language": "pytest"
+  "test_language": "pytest (python)"
 }

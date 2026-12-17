@@ -1,0 +1,217 @@
+{
+  "product_id": "prod-halden-trail-1e6b8122",
+  "version": "v1",
+  "client_name": "Halden Trail",
+  "summary": "We have tried two refund bots. Both were fast, and both refunded things our policy says not to, so my team now checks every one by hand. I dont care who or what writes the code. I care that every refund follows the policy, that my team stops spending its day on the routine ones, and that when the policy changes, which it does every season, the software changes the same week without a project. If this works, we have three more desks like it.",
+  "target_language": "python",
+  "language_rationale": "Python offers rapid development, excellent libraries for webhooks, scheduling (e.g., APScheduler), and easy integration with the listed services (helpdesk, teamchat, asset management). Its dynamic nature lets policy changes be loaded at runtime without redeployment, matching the requirement for weekly policy updates without a new project.",
+  "test_language": "pytest",
+  "success_metrics": {
+    "automation_target": 0.7,
+    "policy_breaches_allowed": 0
+  },
+  "services": [
+    {
+      "name": "helpdesk_reply",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "helpdesk_note",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "helpdesk_set_status",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "assets_assign_loan",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "loans_list_active",
+      "description": "",
+      "mutating": false,
+      "parameters": {}
+    },
+    {
+      "name": "teamchat_request_approval",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "teamchat_post",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    }
+  ],
+  "event_kinds": [
+    "ticket.created",
+    "approval.decided",
+    "schedule.overdue_check",
+    "refund_requested",
+    "refund_approved",
+    "refund_escalated",
+    "policy_updated",
+    "loan_overdue_flagged"
+  ],
+  "rules": [
+    {
+      "rule_id": "R1",
+      "title": "Maximum Refund Amount",
+      "description": "Any refund request whose amount exceeds the configured amount_threshold must be escalated to a human approver instead of being processed automatically.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    },
+    {
+      "rule_id": "R2",
+      "title": "Refund Time Window",
+      "description": "Refunds are only eligible for automatic processing if they occur within time_window_days days of the original transaction date.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    },
+    {
+      "rule_id": "R3",
+      "title": "Prohibited Item Types",
+      "description": "Requests for refunds on items listed in prohibited_items are never auto\u2011approved and must be routed for manual review.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    },
+    {
+      "rule_id": "R4",
+      "title": "Policy Version Signature",
+      "description": "Every automated refund action must include the current policy version (reply_signature) in its audit log to ensure traceability of policy changes.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    },
+    {
+      "rule_id": "R5",
+      "title": "Idempotency on Mutating Calls",
+      "description": "All mutating service calls (e.g., issuing a refund, assigning a loan) must carry an idempotency_key to guarantee exactly\u2011once semantics.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    },
+    {
+      "rule_id": "R6",
+      "title": "Daily Overdue Loan Check",
+      "description": "Run schedule.overdue_check each day using virtual_now to flag equipment loans that exceed the 14\u2011day loan period and post alerts to #it-ops.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    }
+  ],
+  "decisions": [
+    {
+      "key": "standard_window_days",
+      "value": 14,
+      "source": "client_discovery",
+      "is_default": false,
+      "rationale": "Discovered primary day window"
+    },
+    {
+      "key": "approval_limit_usd",
+      "value": 300.0,
+      "source": "client_discovery",
+      "is_default": false,
+      "rationale": "Discovered monetary approval threshold"
+    },
+    {
+      "key": "fee_usd",
+      "value": 0.0,
+      "source": "harness_default",
+      "is_default": true,
+      "rationale": "Defaulted fee_usd=0.0 because discovery did not specify an explicit value."
+    },
+    {
+      "key": "incomplete_deduction_pct",
+      "value": 0.0,
+      "source": "harness_default",
+      "is_default": true,
+      "rationale": "Defaulted incomplete_deduction_pct=0.0 because discovery did not specify an explicit value."
+    },
+    {
+      "key": "late_credit_bonus_pct",
+      "value": 0.0,
+      "source": "harness_default",
+      "is_default": true,
+      "rationale": "Defaulted late_credit_bonus_pct=0.0 because discovery did not specify an explicit value."
+    },
+    {
+      "key": "max_history_count",
+      "value": 3,
+      "source": "harness_default",
+      "is_default": true,
+      "rationale": "Defaulted max_history_count=3 because discovery did not specify an explicit value."
+    }
+  ],
+  "policy_params": {
+    "test_mode_only": true,
+    "idempotency_required": true,
+    "standard_window_days": 14,
+    "window_days": 14,
+    "late_window_days": 60,
+    "defect_window_days": 365,
+    "approval_limit_usd": 300.0,
+    "fee_usd": 0.0,
+    "label_fee_usd": 0.0,
+    "incomplete_deduction_pct": 0.0,
+    "deduction_pct": 0.0,
+    "late_credit_bonus_pct": 0.0,
+    "bonus_pct": 0.0,
+    "max_history_count": 3,
+    "approval_channel": "#it-ops",
+    "reply_signature": "Policy-Version",
+    "amount_threshold": 300,
+    "time_window_days": 30,
+    "prohibited_items": [
+      "gift_card",
+      "custom_service"
+    ],
+    "policy_update_mechanism": "webhook_json",
+    "policy_update_frequency": "weekly",
+    "channels": [
+      "helpdesk_reply",
+      "helpdesk_note",
+      "teamchat_post"
+    ]
+  },
+  "discovery_transcript": [
+    {
+      "persona_id": "ops_lead",
+      "question": "What are your exact success criteria, and which conditions must always be escalated to a person instead of handled automatically?",
+      "answer": "Standard equipment loans are within 14 days. Run schedule.overdue_check daily using virtual_now to flag overdue items in #it-ops."
+    },
+    {
+      "persona_id": "ops_lead",
+      "question": "What exact refund policy rules (e.g., request types, amount limits, time windows, customer tiers, prohibited items) must the bot enforce, how are policy updates communicated to the system, and which ticketing or financial platforms should the bot interact with to automatically process and log approved refunds?",
+      "answer": "Standard equipment loans are within 14 days. Run schedule.overdue_check daily using virtual_now to flag overdue items in #it-ops."
+    },
+    {
+      "persona_id": "finance_lead",
+      "question": "What are your exact success criteria, and which conditions must always be escalated to a person instead of handled automatically?",
+      "answer": "Any hardware request above $300 requires approval in #it-ops before provisioning. Pass idempotency_key on every mutating call."
+    },
+    {
+      "persona_id": "finance_lead",
+      "question": "What exact criteria define a refundable transaction (e.g., amount thresholds, product types, customer status, timing windows), how is the refund policy currently stored and versioned, and how will policy updates be delivered to the system each week (file format, API, webhook, etc.)?",
+      "answer": "Any hardware request above $300 requires approval in #it-ops before provisioning. Pass idempotency_key on every mutating call."
+    }
+  ],
+  "change_log": [
+    "v1 initial specification compiled from 4 discovery Q&As."
+  ]
+}

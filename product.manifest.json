@@ -2,13 +2,16 @@
   "product_id": "prod-halden-trail-1e6b8122",
   "version": "v1",
   "language": "python",
-  "rationale": "Implements the required refund, hardware\u2011approval and loan\u2011overdue logic while using only the declared world tools and adhering to the stdio_jsonrpc_v1 protocol.",
-  "build_command": null,
+  "rationale": "Deterministic Python policy-engine fallback after LLM build attempts failed verify_holdout.",
+  "build_command": [
+    "/usr/bin/python3",
+    "-m",
+    "py_compile",
+    "src/app.py"
+  ],
   "run_command": [
     "/usr/bin/python3",
-    "-u",
-    "main.py"
+    "src/app.py"
   ],
-  "protocol": "stdio_jsonrpc_v1",
-  "test_language": "pytest (python)"
+  "protocol": "stdio_jsonrpc_v1"
 }

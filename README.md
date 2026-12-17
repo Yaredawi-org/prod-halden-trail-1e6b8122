@@ -1,1 +1,21 @@
-# Halden Trail Automation Bot\n\nThis repository implements a JSON‑RPC over STDIO bot that automates refund handling, hardware purchase approvals, and equipment‑loan overdue checks for the *Halden Trail* team.\n\n## Features\n\n- **Health check** (`health` method) – returns `{\"ok\": true}`.\n- **Deliver** (`deliver` method) – processes events such as `refund_requested`, `ticket.created`, and `schedule.overdue_check`.\n- **Policy‑driven** – all limits and channels are loaded from `policy.json` and reloaded automatically when the file changes, satisfying the weekly‑policy‑update requirement.\n- **Idempotent service calls** – every mutating call (`helpdesk_reply`, `assets_assign_loan`, etc.) includes a generated `idempotency_key`.\n- **World calls** – the bot emits `world.call` messages for external services and waits for a response line before continuing.\n\n## Running the Bot\n\n```bash\npython -u bot.py\n```\n\nThe bot reads newline‑delimited JSON RPC requests from **stdin** and writes responses (and any `world.call` messages) to **stdout**.\n\n## Configuration\n\nEdit `policy.json` to change limits, channels, signatures, or any other policy parameter. The bot watches the file’s modification time and reloads it on‑the‑fly.\n\n## Protocol\n\nThe bot follows the `stdio_jsonrpc_v1` protocol:\n\n1. **Health** request:\n   ```json\n   {\"id\": 1, \"method\": \"health\", \"params\": {}}\n   ```\n   Response:\n   ```json\n   {\"id\": 1, \"result\": {\"ok\": true}}\n   ```\n\n2. **Deliver** request (example):\n   ```json\n   {\"id\": 2, \"method\": \"deliver\", \"params\": {\"kind\": \"refund_requested\", \"virtual_now\": \"2026-12-15T11:00:00Z\", \"payload\": {\"ticket_id\": \"T123\", \"amount_usd\": 150}}}\n   ```\n   The bot may emit one or more `world.call` messages before finally responding with:\n   ```json\n   {\"id\": 2, \"result\": {\"status\": \"handled\", \"summary\": \"Refund processed automatically\"}}\n   ```\n\n## Extending\n\nAdd new event kinds or service integrations by extending `handle_deliver` in `bot.py`. All new mutating calls should use `send_world_call` to guarantee idempotency.\n
+# Halden Trail Refund & Asset Bot
+
+This repository implements a JSON‑RPC 1.0‑style bot that runs over **STDIO**.  It understands two RPC methods:
+
+* `health` – returns `{ok:true}`.
+* `deliver` – processes an event (`kind`) with a payload and a virtual timestamp.
+
+The bot enforces the client‑specified policies:
+
+* **Refunds** are auto‑replied (test mode).
+* **Hardware purchases** over $300 trigger a human approval request and are **deferred**.
+* A daily **overdue‑loan check** lists active loans and posts a summary to the configured approval channel.
+* All mutating service calls (`helpdesk_*`, `assets_assign_loan`, `teamchat_*`) include an `idempotency_key` for exactly‑once semantics.
+
+The implementation is deliberately lightweight – policy data is embedded in `bot.py` for the kata, but in production it would be loaded from a config file or database.
+
+## Running
+```bash
+python -u bot.py
+```
+The process expects newline‑delimited JSON on **stdin** and writes JSON responses to **stdout**.

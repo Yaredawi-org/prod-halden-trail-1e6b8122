@@ -2,7 +2,7 @@
   "product_id": "prod-halden-trail-1e6b8122",
   "version": "v1",
   "language": "python",
-  "rationale": "Automates refund and loan policy enforcement with idempotent service calls, daily overdue checks, and dynamic policy reloading to meet weekly policy change requirements.",
+  "rationale": "Automates refund, hardware purchase approval, and equipment loan policies via a stdio JSON-RPC interface, supporting idempotent service calls and daily overdue checks.",
   "build_command": null,
   "run_command": [
     "/usr/bin/python3",
